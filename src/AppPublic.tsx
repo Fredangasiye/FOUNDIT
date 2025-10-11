@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
+// Temporarily disable analytics in case of render issues; re-enable after fix
+// import { Analytics } from '@vercel/analytics/react';
+// import { SpeedInsights } from '@vercel/speed-insights/react';
 import { HomePage } from './components/HomePage';
 import { NewPostPage } from './components/NewPostPage';
 import { LostPage } from './components/LostPage';
@@ -23,18 +24,8 @@ function App() {
   });
   
   // Test analytics on app load
-  React.useEffect(() => {
-    console.log('Testing analytics...');
-    if (typeof window !== 'undefined' && window.va) {
-      console.log('Vercel Analytics is available!');
-      window.va('track', 'app_loaded', { 
-        timestamp: new Date().toISOString(),
-        test: true 
-      });
-    } else {
-      console.log('Vercel Analytics not yet available');
-    }
-  }, []);
+  // Analytics disabled temporarily
+  React.useEffect(() => {}, []);
   
   console.log('About to call usePosts hook...');
   const {
@@ -222,8 +213,6 @@ function App() {
   return (
     <>
       {renderPage()}
-      <Analytics />
-      <SpeedInsights />
     </>
   );
 }

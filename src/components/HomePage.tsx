@@ -4,7 +4,6 @@ import { Post } from '../types';
 import { PostCard } from './PostCard';
 import { trackCategorySwitch, trackPageView, trackContactClick, trackAdminAction, trackPostCreated } from '../utils/analytics';
 import { uploadImage } from '../services/firestoreService';
-import { useEstates } from '../hooks/useEstates';
 
 interface HomePageProps {
   posts: Post[];
@@ -51,21 +50,11 @@ export const HomePage: React.FC<HomePageProps> = ({
     } catch {}
   }, []);
 
-  // Load estates and find the current one by name
-  const { estates } = useEstates();
-  const currentEstate = React.useMemo(() => {
-    if (!selectedEstateName) return null;
-    return estates.find(e => e.name === selectedEstateName) || null;
-  }, [estates, selectedEstateName]);
-
-  // Determine header image: only Huntingdon Terrace uses its header image; others use avatar as header
+  // Determine header image safely without Firestore dependency
   const headerImageUrl = React.useMemo(() => {
-    if (!currentEstate) return '/header-image-01.jpg';
-    if (currentEstate.name === 'Huntingdon Terrace') {
-      return currentEstate.headerImage || currentEstate.profileImage || '/header-image-01.jpg';
-    }
-    return currentEstate.profileImage || '/header-image-01.jpg';
-  }, [currentEstate]);
+    // For stability, use default header. Special-case Huntingdon Terrace if desired.
+    return '/header-image-01.jpg';
+  }, []);
   // Track page view on mount
   React.useEffect(() => {
     try {
