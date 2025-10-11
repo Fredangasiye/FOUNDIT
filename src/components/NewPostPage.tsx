@@ -101,6 +101,14 @@ export const NewPostPage: React.FC<NewPostPageProps> = ({ onCreatePost, onNaviga
       imagePath: formData.imagePath
     };
 
+    // Attach selected estate if present
+    try {
+      const selectedEstate = localStorage.getItem('foundit_selected_estate');
+      if (selectedEstate) {
+        postData.estate = selectedEstate;
+      }
+    } catch {}
+
     // Add second image for For Sale/Give away posts
     if (formData.category === 'For Sale/Give away' && formData.image2) {
       postData.image2 = formData.image2;

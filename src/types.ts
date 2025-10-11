@@ -14,6 +14,7 @@ export interface Post {
   title: string;
   description: string;
   category: 'Lost' | 'Found' | 'For Sale/Give away' | 'EVENTS';
+  estate?: string; // Selected living estate this post belongs to
   image: string;
   image2?: string; // Second image for For Sale/Give away posts
   imagePath?: string; // Firebase Storage path for permanent file storage

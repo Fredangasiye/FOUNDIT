@@ -7,12 +7,20 @@ import { LostPage } from './components/LostPage';
 import { FoundPage } from './components/FoundPage';
 import { ForSalePage } from './components/ForSalePage';
 import { EventsPage } from './components/EventsPage';
+import { EstatesPage } from './components/EstatesPage';
 import { usePosts } from './hooks/usePostsPublic';
 
 function App() {
   console.log('App component initializing...');
   const [currentPage, setCurrentPage] = useState<'Home' | 'NewPost' | 'Lost' | 'Found' | 'ForSale' | 'Events'>('Home');
   const [activeCategory, setActiveCategory] = useState<'Lost' | 'Found' | 'For Sale/Give away' | 'EVENTS'>('For Sale/Give away');
+  const [selectedEstate, setSelectedEstate] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('foundit_selected_estate');
+    } catch {
+      return null;
+    }
+  });
   
   // Test analytics on app load
   React.useEffect(() => {
@@ -50,7 +58,8 @@ function App() {
   console.log('usePosts hook completed', { posts: posts.length, loading: postsLoading, error: postsError });
 
   const handleCreatePost = async (postData: any): Promise<boolean> => {
-    const success = await addPost(postData);
+    const payload = selectedEstate ? { ...postData, estate: selectedEstate } : postData;
+    const success = await addPost(payload);
     if (success) {
       setCurrentPage('Home');
     }
@@ -100,14 +109,28 @@ function App() {
   }
 
   // Main app pages
-  const filteredPosts = getFilteredPosts(activeCategory);
+  const estateFilteredPosts = selectedEstate ? posts.filter(p => p.estate === selectedEstate) : posts;
+  const filteredPosts = estateFilteredPosts.filter(post => post.category === activeCategory);
+
+  const handleSelectEstate = (estateId: string) => {
+    try {
+      localStorage.setItem('foundit_selected_estate', estateId);
+    } catch {}
+    setSelectedEstate(estateId);
+    setCurrentPage('Home');
+  };
 
   const renderPage = () => {
+    if (!selectedEstate) {
+      return (
+        <EstatesPage onSelectEstate={handleSelectEstate} />
+      );
+    }
     switch (currentPage) {
       case 'Home':
         return (
           <HomePage
-            posts={posts}
+            posts={estateFilteredPosts}
             activeCategory={activeCategory}
             onCategoryChange={setActiveCategory}
             onNavigate={navigate}
@@ -127,7 +150,7 @@ function App() {
       case 'Lost':
         return (
           <LostPage
-            posts={getFilteredPosts('Lost')}
+            posts={estateFilteredPosts.filter(p => p.category === 'Lost')}
             onNavigate={navigate}
             loading={postsLoading}
             isAdmin={isAdmin}
@@ -137,7 +160,7 @@ function App() {
       case 'Found':
         return (
           <FoundPage
-            posts={getFilteredPosts('Found')}
+            posts={estateFilteredPosts.filter(p => p.category === 'Found')}
             onNavigate={navigate}
             loading={postsLoading}
             isAdmin={isAdmin}
@@ -147,7 +170,7 @@ function App() {
       case 'ForSale':
         return (
           <ForSalePage
-            posts={getFilteredPosts('For Sale/Give away')}
+            posts={estateFilteredPosts.filter(p => p.category === 'For Sale/Give away')}
             onNavigate={navigate}
             loading={postsLoading}
             isAdmin={isAdmin}
@@ -157,7 +180,7 @@ function App() {
       case 'Events':
         return (
           <EventsPage
-            posts={getFilteredPosts('EVENTS')}
+            posts={estateFilteredPosts.filter(p => p.category === 'EVENTS')}
             onNavigate={navigate}
             loading={postsLoading}
             isAdmin={isAdmin}
