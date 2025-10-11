@@ -123,7 +123,7 @@ function App() {
   const renderPage = () => {
     if (!selectedEstate) {
       return (
-        <EstatesPage onSelectEstate={handleSelectEstate} />
+        <EstatesPage onSelectEstate={handleSelectEstate} isAdmin={isAdmin} />
       );
     }
     switch (currentPage) {

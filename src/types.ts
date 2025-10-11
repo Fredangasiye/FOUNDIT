@@ -40,3 +40,14 @@ export interface Post {
 }
 
 export type CreatePostData = Omit<Post, 'id'>;
+
+export interface Estate {
+  id: string;
+  name: string;
+  profileImage?: string; // small avatar for estate
+  headerImage?: string;  // large header/hero image for estate
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export type CreateEstateData = Omit<Estate, 'id' | 'createdAt' | 'updatedAt'>;
