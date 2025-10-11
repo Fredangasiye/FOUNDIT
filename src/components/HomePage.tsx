@@ -4,6 +4,7 @@ import { Post } from '../types';
 import { PostCard } from './PostCard';
 import { trackCategorySwitch, trackPageView, trackContactClick, trackAdminAction, trackPostCreated } from '../utils/analytics';
 import { uploadImage } from '../services/firestoreService';
+import { useEstates } from '../hooks/useEstates';
 
 interface HomePageProps {
   posts: Post[];
@@ -41,6 +42,30 @@ export const HomePage: React.FC<HomePageProps> = ({
   onClearSelection,
   onBulkDeletePosts
 }) => {
+  // Selected estate name from localStorage (used to choose header image)
+  const [selectedEstateName, setSelectedEstateName] = useState<string | null>(null);
+  React.useEffect(() => {
+    try {
+      const v = localStorage.getItem('foundit_selected_estate');
+      setSelectedEstateName(v);
+    } catch {}
+  }, []);
+
+  // Load estates and find the current one by name
+  const { estates } = useEstates();
+  const currentEstate = React.useMemo(() => {
+    if (!selectedEstateName) return null;
+    return estates.find(e => e.name === selectedEstateName) || null;
+  }, [estates, selectedEstateName]);
+
+  // Determine header image: only Huntingdon Terrace uses its header image; others use avatar as header
+  const headerImageUrl = React.useMemo(() => {
+    if (!currentEstate) return '/header-image-01.jpg';
+    if (currentEstate.name === 'Huntingdon Terrace') {
+      return currentEstate.headerImage || currentEstate.profileImage || '/header-image-01.jpg';
+    }
+    return currentEstate.profileImage || '/header-image-01.jpg';
+  }, [currentEstate]);
   // Track page view on mount
   React.useEffect(() => {
     try {
@@ -316,11 +341,11 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <div className="min-h-screen bg-gray-900">
       {/* Header Image */}
-                <div className="relative h-40 sm:h-48 overflow-hidden w-full">
+      <div className="relative h-40 sm:h-48 overflow-hidden w-full">
         {/* Background Image */}
-        <img 
-          src="/header-image-01.jpg" 
-          alt="Community Header" 
+        <img
+          src={headerImageUrl}
+          alt="Community Header"
           className="w-full h-full object-contain sm:object-cover"
         />
         {/* Overlay */}
