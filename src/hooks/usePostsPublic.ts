@@ -3,7 +3,7 @@ import { createPost, getPosts, getPostsByCategory, deletePost as firestoreDelete
 // import { trackAdminAction, trackBulkOperation } from '../utils/analytics';
 import { Post, CreatePostData } from '../types';
 import { db } from '../config/firebase';
-import { collection, getDocs, updateDoc, query, where, doc } from 'firebase/firestore';
+import { collection, getDocs, updateDoc, query, where, doc, addDoc, serverTimestamp } from 'firebase/firestore';
 
 // Admin configuration - change this to your details
 const ADMIN_EMAIL = 'fred@foundit.com'; // Change this to your email
@@ -99,6 +99,44 @@ const migrateCategories = async () => {
     
   } catch (error) {
     console.error('❌ Migration failed:', error);
+  }
+};
+
+// Ensure 'Huntingdon Terrace' estate exists and assign legacy posts without estate to it
+const migrateHuntingdonEstate = async () => {
+  try {
+    console.log('🔄 Ensuring Huntingdon Terrace estate and assigning legacy posts...');
+    const estatesRef = collection(db, 'estates');
+    // Find estate by name
+    const existing = await getDocs(query(estatesRef, where('name', '==', 'Huntingdon Terrace')));
+    let estateId: string | null = null;
+    if (existing.empty) {
+      const created = await addDoc(estatesRef, {
+        name: 'Huntingdon Terrace',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      estateId = created.id;
+      console.log('🏡 Created estate Huntingdon Terrace with id:', estateId);
+    } else {
+      estateId = existing.docs[0].id;
+      console.log('🏡 Estate Huntingdon Terrace exists with id:', estateId);
+    }
+
+    if (!estateId) return;
+
+    // Assign estate to posts missing the estate field
+    const postsRef = collection(db, 'posts');
+    const legacyPosts = await getDocs(query(postsRef, where('estate', '==', null as any)));
+    // Also cover documents with no 'estate' field via client-side filter
+    const allPosts = await getDocs(postsRef);
+    const postsNeedingEstate = allPosts.docs.filter(d => !(d.data() as any).estate);
+
+    const updatePromises = postsNeedingEstate.map(d => updateDoc(doc(db, 'posts', d.id), { estate: estateId }));
+    await Promise.all(updatePromises);
+    console.log(`✅ Assigned estate to ${updatePromises.length} legacy posts`);
+  } catch (err) {
+    console.error('❌ Huntingdon migration failed:', err);
   }
 };
 
@@ -291,8 +329,9 @@ export const usePosts = () => {
     setError(null);
     
     try {
-      // Run migration first to update old category names
+      // Run migrations first (category names, estate assignment)
       await migrateCategories();
+      await migrateHuntingdonEstate();
       
       const fetchedPosts = await getPosts();
       console.log('📋 Loaded posts:', fetchedPosts.length);
