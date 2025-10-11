@@ -10,6 +10,7 @@ interface HomePageProps {
   activeCategory: 'Lost' | 'Found' | 'For Sale/Give away' | 'EVENTS';
   onCategoryChange: (category: 'Lost' | 'Found' | 'For Sale/Give away' | 'EVENTS') => void;
   onNavigate: (page: 'NewPost' | 'Lost' | 'Found' | 'ForSale' | 'Events') => void;
+  onChangeEstate?: () => void;
   loading?: boolean;
   isAdmin?: boolean;
   onAdminLogin?: (email: string, phone: string) => boolean;
@@ -341,8 +342,20 @@ export const HomePage: React.FC<HomePageProps> = ({
       <div className="bg-gray-800 shadow-sm border-b border-gray-700">
         <div className="w-full px-2 py-3">
           <div className="flex items-center justify-between">
-            <div>
+            <div className="flex items-center gap-2">
               <p className="text-gray-300 text-sm sm:text-base font-medium">Community Posts</p>
+              <button
+                onClick={() => {
+                  if (typeof window !== 'undefined') {
+                    try { localStorage.removeItem('foundit_selected_estate'); } catch {}
+                  }
+                  if (typeof onChangeEstate === 'function') onChangeEstate();
+                  else window.location.reload();
+                }}
+                className="ml-2 px-2 py-1 text-xs sm:text-sm bg-gray-700 text-white rounded hover:bg-gray-600"
+              >
+                Change Estate
+              </button>
             </div>
             <div className="flex items-center gap-1 sm:gap-2">
               {isAdmin ? (

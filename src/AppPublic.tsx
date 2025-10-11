@@ -123,7 +123,12 @@ function App() {
   const renderPage = () => {
     if (!selectedEstate) {
       return (
-        <EstatesPage onSelectEstate={handleSelectEstate} isAdmin={isAdmin} />
+        <EstatesPage 
+          onSelectEstate={handleSelectEstate} 
+          isAdmin={isAdmin} 
+          onAdminLogin={onAdminLogin}
+          onAdminLogout={onAdminLogout}
+        />
       );
     }
     switch (currentPage) {
@@ -134,6 +139,7 @@ function App() {
             activeCategory={activeCategory}
             onCategoryChange={setActiveCategory}
             onNavigate={navigate}
+            onChangeEstate={() => setSelectedEstate(null)}
             loading={postsLoading}
             isAdmin={isAdmin}
             onAdminLogin={onAdminLogin}

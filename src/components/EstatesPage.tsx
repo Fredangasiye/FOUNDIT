@@ -6,9 +6,11 @@ import { ESTATES } from '../config/estates';
 interface EstatesPageProps {
   onSelectEstate: (estateId: string) => void;
   isAdmin?: boolean;
+  onAdminLogin?: (email: string, phone: string) => boolean;
+  onAdminLogout?: () => void;
 }
 
-export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmin = false }) => {
+export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmin = false, onAdminLogin, onAdminLogout }) => {
   const { estates, loading, error, addEstate, editEstate, removeEstate, uploadEstateHeaderImage, uploadEstateProfileImage } = useEstates();
   // If Firestore read fails (e.g., permissions), fall back to static estates for selection
   const visibleEstates: Array<Pick<Estate, 'id' | 'name' | 'headerImage' | 'profileImage'>> = useMemo(() => {
@@ -24,6 +26,9 @@ export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmi
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [saving, setSaving] = useState(false);
+  const [showAdminLogin, setShowAdminLogin] = useState(false);
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPhone, setAdminPhone] = useState('');
 
   const startEdit = (estate: Estate) => {
     setEditingId(estate.id);
@@ -99,14 +104,31 @@ export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmi
             <h1 className="text-2xl font-bold text-gray-100">Select Your Estate</h1>
             <p className="text-gray-400 mt-1">Choose your living estate to view relevant posts</p>
           </div>
-          {isAdmin && (
-            <button
-              onClick={() => setShowAdd(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Add Estate
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {isAdmin ? (
+              <>
+                <button
+                  onClick={() => setShowAdd(true)}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  Add Estate
+                </button>
+                <button
+                  onClick={() => onAdminLogout && onAdminLogout()}
+                  className="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => setShowAdminLogin(true)}
+                className="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors"
+              >
+                Admin Login
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -268,6 +290,56 @@ export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmi
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
                 >
                   {saving ? 'Saving...' : 'Create'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showAdminLogin && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md">
+              <h3 className="text-lg font-semibold mb-4">Admin Login</h3>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                  <input
+                    type="email"
+                    value={adminEmail}
+                    onChange={(e) => setAdminEmail(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                    placeholder="admin@example.com"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                  <input
+                    type="tel"
+                    value={adminPhone}
+                    onChange={(e) => setAdminPhone(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                    placeholder="+27..."
+                  />
+                </div>
+              </div>
+              <div className="flex gap-2 mt-6">
+                <button
+                  onClick={() => setShowAdminLogin(false)}
+                  className="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    if (onAdminLogin) {
+                      const ok = onAdminLogin(adminEmail, adminPhone);
+                      if (ok) setShowAdminLogin(false);
+                      else alert('Invalid admin credentials');
+                    }
+                  }}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                  Login
                 </button>
               </div>
             </div>
