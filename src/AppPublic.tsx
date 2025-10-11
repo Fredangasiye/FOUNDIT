@@ -110,7 +110,13 @@ function App() {
 
   // Main app pages
   // Accept either estate name or id saved in localStorage
-  const estateFilteredPosts = selectedEstate ? posts.filter(p => p.estate === selectedEstate) : posts;
+  const estateFilteredPosts = React.useMemo(() => {
+    if (!selectedEstate) return posts;
+    if (selectedEstate === 'Huntingdon Terrace') {
+      return posts.filter((p: any) => p.estate === 'Huntingdon Terrace' || !p.estate);
+    }
+    return posts.filter(p => p.estate === selectedEstate);
+  }, [posts, selectedEstate]);
   const filteredPosts = estateFilteredPosts.filter(post => post.category === activeCategory);
 
   const handleSelectEstate = (estateId: string) => {
