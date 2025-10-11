@@ -329,9 +329,9 @@ export const usePosts = () => {
     setError(null);
     
     try {
-      // Run migrations first (category names, estate assignment)
+      // Run category migration only; skip estate writes to avoid permission issues in production
       await migrateCategories();
-      await migrateHuntingdonEstate();
+      // await migrateHuntingdonEstate();
       
       const fetchedPosts = await getPosts();
       console.log('📋 Loaded posts:', fetchedPosts.length);
