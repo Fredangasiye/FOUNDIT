@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useEstates } from '../hooks/useEstates';
 import { Estate } from '../types';
+import { ESTATES } from '../config/estates';
 
 interface EstatesPageProps {
   onSelectEstate: (estateId: string) => void;
@@ -9,6 +10,13 @@ interface EstatesPageProps {
 
 export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmin = false }) => {
   const { estates, loading, error, addEstate, editEstate, removeEstate, uploadEstateHeaderImage, uploadEstateProfileImage } = useEstates();
+  // If Firestore read fails (e.g., permissions), fall back to static estates for selection
+  const visibleEstates: Array<Pick<Estate, 'id' | 'name' | 'headerImage' | 'profileImage'>> = useMemo(() => {
+    if (estates && estates.length > 0) return estates as any;
+    // Map static config to expected shape
+    return ESTATES.map(e => ({ id: e.id, name: e.name, headerImage: e.image, profileImage: undefined }));
+  }, [estates]);
+
   const [showAdd, setShowAdd] = useState(false);
   const [newName, setNewName] = useState('');
   const [newProfileFile, setNewProfileFile] = useState<File | null>(null);
@@ -104,10 +112,13 @@ export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmi
 
       <div className="max-w-3xl mx-auto px-4 py-6">
         {loading && <div className="text-gray-300">Loading estates...</div>}
-        {error && <div className="text-red-400">{error}</div>}
+        {/* Show error only to admins; hide permission errors from normal users */}
+        {error && isAdmin && (
+          <div className="text-red-400">{error}</div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {estates.map((estate) => (
+          {visibleEstates.map((estate) => (
             <div key={estate.id} className="group bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all border border-gray-200">
               <button
                 onClick={() => onSelectEstate(estate.id)}
@@ -141,7 +152,7 @@ export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmi
                   )}
                 </div>
 
-                {isAdmin && (
+                {isAdmin && estates.length > 0 && (
                   <div className="mt-4 flex items-center gap-2 flex-wrap">
                     {editingId === estate.id ? (
                       <>
