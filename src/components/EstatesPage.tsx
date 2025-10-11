@@ -29,6 +29,8 @@ export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmi
   const [showAdminLogin, setShowAdminLogin] = useState(false);
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPhone, setAdminPhone] = useState('');
+  const [showDelete, setShowDelete] = useState(false);
+  const [deleteEstateId, setDeleteEstateId] = useState<string>('');
 
   const startEdit = (estate: Estate) => {
     setEditingId(estate.id);
@@ -114,6 +116,12 @@ export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmi
                   Add Estate
                 </button>
                 <button
+                  onClick={() => setShowDelete(true)}
+                  className="px-4 py-2 bg-red-700 text-white rounded-lg hover:bg-red-600 transition-colors"
+                >
+                  Delete Estate
+                </button>
+                <button
                   onClick={() => onAdminLogout && onAdminLogout()}
                   className="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors"
                 >
@@ -134,10 +142,6 @@ export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmi
 
       <div className="max-w-3xl mx-auto px-4 py-6">
         {loading && <div className="text-gray-300">Loading estates...</div>}
-        {/* Show error only to admins; hide permission errors from normal users */}
-        {error && isAdmin && (
-          <div className="text-red-400">{error}</div>
-        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {visibleEstates.map((estate) => (
@@ -290,6 +294,52 @@ export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmi
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
                 >
                   {saving ? 'Saving...' : 'Create'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isAdmin && showDelete && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md">
+              <h3 className="text-lg font-semibold mb-4">Delete Estate</h3>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Select Estate</label>
+                  <select
+                    value={deleteEstateId}
+                    onChange={(e) => setDeleteEstateId(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  >
+                    <option value="">Choose an estate</option>
+                    {estates.map(e => (
+                      <option key={e.id} value={e.id}>{e.name}</option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-gray-500 mt-2">Only Firestore estates can be deleted (not static fallbacks).</p>
+                </div>
+              </div>
+              <div className="flex gap-2 mt-6">
+                <button
+                  onClick={() => { setShowDelete(false); setDeleteEstateId(''); }}
+                  className="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={async () => {
+                    if (!deleteEstateId) return;
+                    if (confirm('Are you sure you want to delete this estate?')) {
+                      await removeEstate(deleteEstateId);
+                      setShowDelete(false);
+                      setDeleteEstateId('');
+                    }
+                  }}
+                  disabled={!deleteEstateId}
+                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-60"
+                >
+                  Delete
                 </button>
               </div>
             </div>
