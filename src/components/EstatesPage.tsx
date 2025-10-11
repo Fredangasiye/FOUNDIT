@@ -143,7 +143,7 @@ export const EstatesPage: React.FC<EstatesPageProps> = ({ onSelectEstate, isAdmi
           {visibleEstates.map((estate) => (
             <div key={estate.id} className="group bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all border border-gray-200">
               <button
-                onClick={() => onSelectEstate(estate.id)}
+                onClick={() => onSelectEstate(estate.name)}
                 className="w-full text-left"
               >
                 <div className="h-40 bg-gray-100 overflow-hidden">

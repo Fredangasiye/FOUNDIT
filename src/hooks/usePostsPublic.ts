@@ -132,7 +132,7 @@ const migrateHuntingdonEstate = async () => {
     const allPosts = await getDocs(postsRef);
     const postsNeedingEstate = allPosts.docs.filter(d => !(d.data() as any).estate);
 
-    const updatePromises = postsNeedingEstate.map(d => updateDoc(doc(db, 'posts', d.id), { estate: estateId }));
+    const updatePromises = postsNeedingEstate.map(d => updateDoc(doc(db, 'posts', d.id), { estate: 'Huntingdon Terrace' }));
     await Promise.all(updatePromises);
     console.log(`✅ Assigned estate to ${updatePromises.length} legacy posts`);
   } catch (err) {

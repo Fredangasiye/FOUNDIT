@@ -109,6 +109,7 @@ function App() {
   }
 
   // Main app pages
+  // Accept either estate name or id saved in localStorage
   const estateFilteredPosts = selectedEstate ? posts.filter(p => p.estate === selectedEstate) : posts;
   const filteredPosts = estateFilteredPosts.filter(post => post.category === activeCategory);
 
