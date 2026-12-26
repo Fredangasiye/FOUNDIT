@@ -33,7 +33,7 @@ Prioritise efficient execution, minimal context, targeted code changes and relia
 
 **Conventions:** Compress images before upload (`src/utils/imageCompression.ts`). Add estates in `estates.ts`. Use the existing page and card components.
 
-**Build and deploy:** `npm install`, `npm run dev` (port 5173), `npm run build` (into `dist/`), `npm run lint`. Pushes to `main` deploy to the Vercel project `foundit`.
+**Build and deploy:** `npm install`, `npm run dev` (port 5173), `npm run build` (into `dist/`), `npm run lint`. The live version (Vercel project `foundit`) was uploaded from a computer in November 2025 and has features that are not in this repo, such as extra estate management and deleting several posts at once. **Don't promote a build of `main` to production** until that code is found and committed. Production is rolled back to the uploaded version, so pushes to `main` build but don't go live.
 
 **Settings:** `VITE_FIREBASE_*` in `.env` (names in `SETUP.md`).
 
